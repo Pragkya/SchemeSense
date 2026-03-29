@@ -1,0 +1,34 @@
+# Government Scheme & Policy Eligibility Copilot
+
+## Overview
+The Government Scheme & Policy Eligibility Copilot is an India-specific, GenAI-powered platform designed to help citizens, farmers, students, and MSMEs seamlessly discover and understand government schemes they are genuinely eligible for. 
+
+By taking user profiles and answering a few contextual questions, the system uses Retrieval-Augmented Generation (RAG) to sift through official scheme documents (PDFs). It then synthesizes personalized eligibility matches, providing a breakdown of eligibility logic, benefits, required documents, and actionable next steps—all in clear, conversational language.
+
+## Architecture & Flow
+1. **User Profiling**: The user submits their profile details (Name, Age, Income, Category, State, Specific Needs) via a dynamic Streamlit frontend interface.
+2. **Data Persistence**: These details are pushed to a FastAPI backend which securely archives the user details in an SQLite relational database.
+3. **Document Ingestion**: Scheme PDFs are pre-processed by LangChain recursive text splitters, converted into dense vector embeddings locally using Ollama, and stored inside ChromaDB.
+4. **AI Matchmaking (RAG)**: When evaluation is requested, the user's saved profile acts as a search query against ChromaDB. The top matching chunks of scheme documents are injected into a prompt layout and passed to the local LLM.
+5. **Chat Interface**: Users can trigger further clarifications using a chat interface, which retrieves contextual memory to concisely answer questions like "What are the exact requirements for the agriculture subsidy?".
+
+## Tech Stack Used
+
+### Frontend
+- **Streamlit**: A rapid framework purely in Python for rendering the web interface, state management, and the conversational chatbot UI.
+
+### Backend & API
+- **FastAPI**: High-performance asynchronous web framework used to expose RESTful endpoints (`/api/profile`, `/api/ingest`, `/api/evaluate_schemes`, `/api/chat`).
+- **Uvicorn**: ASGI web server implementation for Python.
+- **Pydantic**: Data validation and strict schema typing for API request payloads.
+
+### Database Layer
+- **SQLite**: Lightweight file-based relational database.
+- **SQLAlchemy**: Python SQL toolkit and Object Relational Mapper (ORM) used to model the `User` schema.
+
+### AI / Generative Pipeline (RAG)
+- **LangChain & LangChain Classic**: Core orchestrator constructing prompt templates, document loaders, vector stores, and the `RetrievalQA` chains tying the RAG flow.
+- **ChromaDB**: The open-source embedding database (vector store) used for semantic search over scheme texts.
+- **PyPDF**: Native Python library to parse text out of official government rulebooks and pdf documents.
+- **Ollama**: Local inference engine for running massive LLMs seamlessly.
+- **Llama 3.2 (3B)**: The chosen open-weight generative AI model mapped by Ollama, responsible both for computing dense embeddings and orchestrating linguistic scheme summaries.

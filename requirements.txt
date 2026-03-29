@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+sqlalchemy
+pydantic
+langchain
+langchain-chroma
+langchain-community
+langchain-core
+pypdf
+chromadb
+ollama
+pytest
+streamlit
+requests
